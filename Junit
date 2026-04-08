@@ -1,0 +1,266 @@
+Jenkin – Docker – Kubernetes-Junit  
+(CI-CD Demo with Testing Integrated) 
+To Integrate Testing 
+Step1 
+Clone 
+↓ 
+Compile 
+↓ 
+Run JUnit Tests    
+↓ 
+If tests pass → Build JAR 
+↓ 
+Build Docker Image 
+↓ 
+Push 
+↓ 
+Deploy 
+If tests fail   
+→ Pipeline stops (No Docker build) 
+Install Docker Desktop, enable Kubernetes, enable three plugins (Docker, Docker Pipeline, 
+Kubernetes CLI) and install them 
+------------------------------------------------------------Step 2 - Create Simple Java Application (in local machine) 
+The folder structure will be, (To be created in the same order) 
+simple-java-app 
+│ 
+├── src 
+│   ├── main 
+│   │   └── java 
+│   │       
+└── App.java 
+│   │ 
+│   └── test 
+│       └── java 
+│          
+│ 
+ └── AppTest.java 
+├── pom.xml 
+├── Dockerfile 
+└── deployment.yaml 
+Create a folder in local machine: 
+------------------------------------------------------Create Java File   
+public class App { 
+public static int add(int a, int b) { 
+return a + b; 
+} 
+test-java-app/src/main/java/ 
+test-java-app/src/main/java/App.java 
+public static void main(String[] args) { 
+System.out.println("Hello DevOps!"); 
+} 
+} 
+Create a folder in local machine: 
+Create Java File   
+test-java-app/src/test/java/ 
+---------------------------------------------------------test-java-app/src/test/java/AppTest.java 
+import static org.junit.jupiter.api.Assertions.assertEquals; 
+import org.junit.jupiter.api.Test; 
+public class AppTest { 
+@Test 
+void testAddition() { 
+assertEquals(5, App.add(2, 3)); 
+} 
+} 
+Create Maven File  
+----------------------------------------------pom.xml 
+<project xmlns="http://maven.apache.org/POM/4.0.0" 
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 
+http://maven.apache.org/xsd/maven-4.0.0.xsd"> 
+<modelVersion>4.0.0</modelVersion> 
+<groupId>com.demo</groupId> 
+<artifactId>test-java-app</artifactId> 
+<version>1.0</version> 
+<packaging>jar</packaging> 
+<name>test-java-app</name> 
+<properties> 
+<maven.compiler.source>17</maven.compiler.source> 
+<maven.compiler.target>17</maven.compiler.target> 
+<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding> 
+<junit.version>5.10.1</junit.version> 
+</properties> 
+<dependencies> 
+<dependency> 
+<groupId>org.junit.jupiter</groupId> 
+<artifactId>junit-jupiter</artifactId> 
+<version>${junit.version}</version> 
+<scope>test</scope> 
+</dependency> 
+</dependencies> 
+<build> 
+<plugins> 
+<plugin> 
+<groupId>org.apache.maven.plugins</groupId> 
+<artifactId>maven-compiler-plugin</artifactId> 
+<version>3.11.0</version> 
+</plugin> 
+<plugin> 
+<groupId>org.apache.maven.plugins</groupId> 
+<artifactId>maven-surefire-plugin</artifactId> 
+<version>3.2.5</version> 
+<configuration> 
+<useModulePath>false</useModulePath> 
+</configuration> 
+</plugin> 
+<plugin> 
+<groupId>org.apache.maven.plugins</groupId> 
+<artifactId>maven-jar-plugin</artifactId> 
+<version>3.4.1</version> 
+<configuration> 
+<archive> 
+<manifest> 
+<mainClass>App</mainClass> 
+</manifest> 
+</archive> 
+</configuration> 
+</plugin> 
+</plugins> 
+</build> 
+</project> 
+Step 3 - Build Locally using Maven (Test) 
+Inside project folder: 
+--------------------------------------------------mvn clean test 
+---------------------------------------------------mvn clean package 
+It generates:  target/ test-java-app-1.0.jar 
+----------------------------------------------------Step 4 - Create Dockerfile Dockerfile 
+FROM eclipse-temurin:17-jdk-alpine 
+WORKDIR /app 
+COPY target/*.jar app.jar 
+EXPOSE 8080 
+ENTRYPOINT ["java", "-jar", "app.jar"] 
+----------------------------------------------Step 5 - Create Kubernetes Deployment File  
+apiVersion: apps/v1 
+kind: Deployment 
+metadata: 
+name: java-test-app-deployment 
+labels: 
+app: java-test-app 
+spec: 
+replicas: 2 
+selector: 
+matchLabels: 
+app: java-test-app 
+template: 
+metadata: 
+labels: 
+deployment.yaml 
+        app: java-test-app 
+    spec: 
+      containers: 
+        - name: java-test-app 
+          image: dockerhub-username/java-test-app:latest 
+          imagePullPolicy: Always 
+          ports: 
+            - containerPort: 8080 
+ 
+          resources: 
+            requests: 
+              memory: "256Mi" 
+              cpu: "250m" 
+            limits: 
+              memory: "512Mi" 
+              cpu: "500m" 
+ 
+          livenessProbe: 
+            tcpSocket: 
+              port: 8080 
+            initialDelaySeconds: 30 
+            periodSeconds: 10 
+ 
+          readinessProbe: 
+            tcpSocket: 
+              port: 8080 
+            initialDelaySeconds: 10 
+            periodSeconds: 5 
+ --- 
+apiVersion: v1 
+kind: Service 
+metadata: 
+name: java-test-app-service 
+spec: 
+type: NodePort 
+selector: 
+app: java-test-app 
+ports: - protocol: TCP 
+port: 80 
+targetPort: 8080 
+nodePort: 30007 
+--------------------------------------------------------Step 6 - Push Code to GitHub 
+git init 
+git commit -m "first commit" 
+git branch -M main 
+git remote add origin https://github.com/your-reponame/test-java-app.git 
+git push -u origin main 
+Step 7 - Create Jenkins Pipeline Job 
+Run Jenkins  
+New Item → Pipeline → Name: java-test-app-pipeline 
+pipeline { 
+agent any 
+environment { 
+$$$$$$$$$$$$$$$  DOCKER_IMAGE = " dockerhub-username/java-test-app:latest" 
+} 
+stages { 
+stage('Clone Repository') { 
+steps { 
+git branch: 'main', 
+$$$$$$$$$$$$$$$   url: 'https://github.com/yourrepositoryname/test-java-app.git' 
+} 
+} 
+stage('Build & Run Tests') { 
+steps { 
+bat 'mvn clean test' 
+} 
+post { 
+always { 
+junit 'target/surefire-reports/*.xml' 
+} 
+} 
+} 
+stage('Package Application') { 
+steps { 
+bat 'mvn package -DskipTests' 
+} 
+} 
+stage('Build Docker Image') { 
+steps { 
+bat "docker build -t %DOCKER_IMAGE% ." 
+} 
+} 
+stage('Push to DockerHub') { 
+steps { 
+withCredentials([usernamePassword( 
+credentialsId: 'dockerhub-creds', 
+usernameVariable: 'DOCKER_USER', 
+passwordVariable: 'DOCKER_PASS' 
+)]) { 
+bat """ 
+docker login -u %DOCKER_USER% -p %DOCKER_PASS% 
+docker push %DOCKER_IMAGE% 
+""" 
+} 
+} 
+} 
+stage('Deploy to Kubernetes') { 
+steps { 
+bat 'kubectl apply -f deployment.yaml' 
+} 
+} 
+} 
+} 
+Click → Save → Build Now 
+Above console output is the success message 
+-----------------------------------------------Step 12 - Verify Docker and Kubernetes Deployment 
+Docker Image 
+Kubernetes 
+Run this command to verify in command prompt, 
+kubectl get svc 
+Summary 
+When Jenkins runs: 
+If Test Passes 
+• Continues pipeline 
+• Docker builds 
+• Push happens 
+• Kubernetes deploys 
+If Test Fails 
+• Pipeline stops immediately 
+• No Docker image created 
