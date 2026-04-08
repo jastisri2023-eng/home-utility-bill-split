@@ -1,0 +1,58 @@
+1.git init
+2.git add library.py
+3.git commit -m “Initial commit for Library Management System”
+4.git branch -M main
+5.git remote add origin https://github.com/jastisri2023-eng/Agile_labb.git
+6.git push -u origin main
+git init git add . git commit -m "Initial Java CI/CD commit git branch -M main git remote add origin https://github.com/your-reponame/simple-java-app.git git push -u origin main
+JENKINS
+cd C:\jenkins
+java -jar "jenkins (1).war"
+localhost:8080
+simple-java-app/
+│
+├── App.java
+├── AppTest.java
+└── pom.xml
+In terminal - mvn test You should see:  BUILD SUCCESS
+                       mvn clean package
+                       dir target  You should see:  simple-java-app-1.0.jar
+FOLDER STRUCTURE NOW
+simple-java-app/
+│
+├── App.java
+├── AppTest.java
+├── pom.xml
+└── target/
+    └── simple-java-app-1.0.jar
+Create a file Dockerfile
+Run:
+docker build -t 23mis0105/java-app:latest .
+docker images
+
+
+
+docker login
+________________________________________
+Enter:
+•	Username: 23mis0105 
+•	Password: (your DockerHub password or access token)
+docker push 23mis0105/java-app:latest
+Verify on Docker Hub
+1.	Go to Docker Hub 
+2.	Open repo: java-app 
+You should see:
+•	Tag: latest 
+•	Image uploaded
+Create a file deployment.yaml
+Push it to GitHub: git add deployment.yaml 
+                                 git commit -m "Added Kubernetes deployment file" 
+                                 git push
+Run:
+kubectl apply -f deployment.yaml
+kubectl get pods
+kubectl get svc
+Check Logs (Optional)
+kubectl logs <pod-name>
+
+
